@@ -1,0 +1,29 @@
+---
+- hosts: all
+  become: yes
+
+  tasks:
+
+    - name: Install Java
+      yum:
+        name: java-17-amazon-corretto
+        state: present
+
+    - name: Download Tomcat
+      get_url:
+        url: "https://downloads.apache.org/tomcat/tomcat-9/v9.0.124/bin/apache-tomcat-9.0.124.tar.gz"
+        dest: "/root/apache-tomcat-9.0.124.tar.gz"
+
+    - name: Extract Tomcat
+      unarchive:
+        src: "/root/apache-tomcat-9.0.124.tar.gz"
+        dest: "/root/"
+        remote_src: yes
+
+    - name: Rename Tomcat Directory
+      command: mv /root/apache-tomcat-9.0.124 /root/tomcat
+
+    - name: Start Tomcat
+      shell: nohup /root/tomcat/bin/startup.sh
+      args:
+        creates: /root/tomcat/logs/catalina.out
